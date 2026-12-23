@@ -1,6 +1,6 @@
 # DySink 使用说明
 
-[视频对比](#视频对比) · [English](README.md) · [共享配置](configs/common.yaml) · [第三方代码声明](THIRD_PARTY_NOTICES.md)
+[论文（arXiv PDF）](https://arxiv.org/pdf/2605.21028) · [视频对比](#视频对比) · [English](README.md) · [共享配置](configs/common.yaml) · [第三方代码声明](THIRD_PARTY_NOTICES.md)
 
 ## 视频对比
 

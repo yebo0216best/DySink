@@ -3,7 +3,7 @@
 
 DySink generates long videos from a single text prompt. A Perception Encoder (PE) embeds each newly decoded block. DySink uses that embedding to retrieve historical attention keys and values (KV) for the next block.
 
-[Video comparison](#video-comparison) · [Weights](#weights) · [Single-prompt inference](#inference) · [Long tuning](#long-tuning) · [Checks](#checks) · [简体中文](README.zh-CN.md)
+[Paper (arXiv PDF)](https://arxiv.org/pdf/2605.21028) · [Video comparison](#video-comparison) · [Weights](#weights) · [Single-prompt inference](#inference) · [Long tuning](#long-tuning) · [Checks](#checks) · [简体中文](README.zh-CN.md)
 
 ## Video comparison
 
