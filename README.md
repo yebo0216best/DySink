@@ -2,7 +2,7 @@
 
 DySink generates long videos by retrieving earlier blocks of visual attention keys and values (KV). A Perception Encoder (PE) embeds each newly decoded block. Its embedding queries the memory bank for the next block, even when the prompt stays the same.
 
-[Single-prompt inference](#inference) · [Prompt changes](#prompt-changes) · [Long tuning](#long-tuning) · [Checks](#checks) · [简体中文](README.zh-CN.md)
+[Weights](#weights) · [Single-prompt inference](#inference) · [Prompt changes](#prompt-changes) · [Long tuning](#long-tuning) · [Checks](#checks) · [简体中文](README.zh-CN.md)
 
 ## Setup
 
@@ -19,7 +19,16 @@ python -m pip install flash-attn==2.8.3 --no-build-isolation
 
 ### Weights
 
-Provide the Wan model directories, the visual encoder and the trained DySink weights separately. No weights or training corpus are included.
+DySink inference requires both FP32 checkpoints from [yebo0216best/DySink on Hugging Face](https://huggingface.co/yebo0216best/DySink). Download the [Stage 1 generator](https://huggingface.co/yebo0216best/DySink/resolve/main/stage1_base.pt) and [Stage 2 LoRA adapter](https://huggingface.co/yebo0216best/DySink/resolve/main/stage2_lora.pt) into `checkpoints/` by running these commands from the repository root.
+
+```bash
+mkdir -p checkpoints
+repo=https://huggingface.co/yebo0216best/DySink/resolve/main
+curl -fL --retry 3 -o checkpoints/stage1_base.pt "$repo/stage1_base.pt"
+curl -fL --retry 3 -o checkpoints/stage2_lora.pt "$repo/stage2_lora.pt"
+```
+
+Download Wan 1.3B and PE-Core-S16-384 separately using the links below. Only long tuning requires the Wan 14B teacher. The following layout matches the default configuration.
 
 ```text
 checkpoints/

@@ -2,9 +2,20 @@
 
 [English](README.md) · [共享配置](configs/common.yaml) · [第三方代码声明](THIRD_PARTY_NOTICES.md)
 
-## 先跑推理
+## 下载权重
 
-按 [安装与权重说明](README.md#setup) 建好环境。推理需要 Wan 1.3B、PE-Core-S16-384、Stage 1 基座和 Stage 2 LoRA。仓库不含权重和训练数据。路径可通过 `WAN_MODEL_DIR`、`DYSINK_PE`、`DYSINK_BASE` 和 `DYSINK_LORA` 指定。第一个变量指向包含 Wan 模型子目录的父目录，其余三个指向文件。
+按[安装说明](README.md#setup)建好环境。推理需要 [Hugging Face 上的两份 DySink FP32 权重](https://huggingface.co/yebo0216best/DySink)。在代码仓库根目录执行以下命令，将 [Stage 1 生成器](https://huggingface.co/yebo0216best/DySink/resolve/main/stage1_base.pt)和 [Stage 2 LoRA 适配器](https://huggingface.co/yebo0216best/DySink/resolve/main/stage2_lora.pt)下载到 `checkpoints/`。
+
+```bash
+mkdir -p checkpoints
+repo=https://huggingface.co/yebo0216best/DySink/resolve/main
+curl -fL --retry 3 -o checkpoints/stage1_base.pt "$repo/stage1_base.pt"
+curl -fL --retry 3 -o checkpoints/stage2_lora.pt "$repo/stage2_lora.pt"
+```
+
+另请下载 [Wan 1.3B](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B) 和 [PE-Core-S16-384](https://huggingface.co/facebook/PE-Core-S16-384)，按[默认目录结构](README.md#weights)放置。自定义路径时，`WAN_MODEL_DIR` 指向包含 Wan 模型子目录的父目录，`DYSINK_PE`、`DYSINK_BASE` 和 `DYSINK_LORA` 分别指向视觉编码器、Stage 1 和 Stage 2 的权重文件。
+
+## 先跑推理
 
 在仓库根目录运行。第一行只检查配置和输入格式，后两行分别生成单条视频和中途切换提示词的视频。
 
