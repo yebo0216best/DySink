@@ -1,0 +1,59 @@
+base_config: common.yaml
+# Train a new adapter on the same base used for inference.
+lora_ckpt: null
+adapter:
+  apply_to_critic: true
+
+# Replace these small format examples with line-aligned training data.
+data_path: examples/prompts.txt
+switch_prompt_path: examples/switch_prompts.txt
+val_data_path: ${data_path}
+val_switch_prompt_path: ${switch_prompt_path}
+switch_mode: random_choice
+switch_choices: [21, 39, 57, 75, 93, 111, 129, 147, 165, 183, 201]
+
+distribution_loss: dysink
+real_name: Wan2.1-T2V-14B
+fake_name: ${model_name}
+num_train_timestep: 1000
+ts_schedule: false
+guidance_scale: 3.0
+denoising_loss_type: flow
+dfake_gen_update_ratio: 5
+negative_prompt: '色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走'
+
+# Rollout length and DMD supervision use latent frames.
+streaming_training: true
+streaming_chunk_size: 21
+streaming_max_length: 240
+streaming_min_new_frame: 18
+train_first_chunk: true
+same_step_across_blocks: true
+independent_first_frame: false
+last_step_only: false
+i2v: false
+image_or_video_shape: [1, 240, 16, 60, 104]
+
+generator_fsdp_wrap_strategy: size
+real_score_fsdp_wrap_strategy: size
+fake_score_fsdp_wrap_strategy: size
+text_encoder_fsdp_wrap_strategy: size
+sharding_strategy: full
+mixed_precision: true
+gradient_checkpointing: true
+batch_size: 1
+gradient_accumulation_steps: 4
+lr: 1.0e-5
+lr_critic: 2.0e-6
+beta1: 0.0
+beta2: 0.999
+beta1_critic: 0.0
+beta2_critic: 0.999
+weight_decay: 0.01
+max_iters: 10000
+log_iters: 100
+gc_interval: 100
+max_checkpoints: 80
+vis_interval: 100
+vis_video_lengths: [240]
+val_batch_size: 1

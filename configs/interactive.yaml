@@ -1,0 +1,5 @@
+base_config: inference.yaml
+data_path: examples/interactive.jsonl
+output_folder: outputs/interactive
+# Switch before generating the block starting at latent frame 99.
+switch_frame_indices: [99]

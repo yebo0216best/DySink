@@ -1,0 +1,36 @@
+# Shared by inference, prompt switching and long tuning.
+model_name: Wan2.1-T2V-1.3B
+generator_ckpt: ${oc.env:DYSINK_BASE,checkpoints/stage1_base.pt}
+use_ema: false
+seed: 0
+num_frame_per_block: 3
+denoising_step_list: [1000, 750, 500, 250]
+warp_denoising_step: true
+context_noise: 0
+global_sink: true
+
+# Latent frames. The current 3 frames belong to the local allocation.
+# Retrieval K and the local window are derived, never configured separately.
+context:
+  total_frames: 12
+  sink_frames: 6
+  use_retrieval: true
+  use_backfill: true
+  memory_bank_max_blocks: 20
+
+model_kwargs:
+  timestep_shift: 5.0
+  sink_anomaly_gate: true
+  sink_anomaly_threshold: 0.8
+  sink_anomaly_gate_feature_mode: all
+
+memory_dedup_threshold: 0.96
+memory_encoder_pe_config: PE-Core-S16-384
+memory_encoder_pe_checkpoint: ${oc.env:DYSINK_PE,checkpoints/PE-Core-S16-384.pt}
+adapter:
+  type: lora
+  rank: 256
+  alpha: 256
+  dropout: 0.0
+  dtype: bfloat16
+  verbose: false

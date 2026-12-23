@@ -1,0 +1,8 @@
+base_config: common.yaml
+lora_ckpt: ${oc.env:DYSINK_LORA,checkpoints/stage2_lora.pt}
+data_path: examples/prompts.txt
+output_folder: outputs/single
+duration_seconds: 50
+output_fps: 16
+num_samples: 1
+low_memory: true
