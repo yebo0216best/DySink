@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DySink · Single-prompt comparison</title>
+<style>
+  :root { color-scheme:dark; --accent:#7de3c7; --muted:#afbbc9; }
+  * { box-sizing:border-box }
+  body { margin:0; background:#101418; color:#f2f5f8; font:16px/1.45 system-ui,sans-serif }
+  main { width:min(1800px,96%); margin:auto; padding:clamp(18px,4vw,64px) 0 }
+  header, .controls { display:flex; gap:16px; align-items:center; flex-wrap:wrap }
+  header { justify-content:space-between; margin-bottom:24px }
+  h1 { font-size:clamp(24px,3vw,40px); font-weight:600; line-height:1.15; letter-spacing:-.035em; margin:0 }
+  h1 span { color:var(--accent) }
+  p { color:var(--muted); margin:0; font-size:14px }
+  .scroll { overflow-x:auto }
+  table { border-spacing:8px; table-layout:fixed; width:100%; min-width:820px }
+  th { font-size:14px; font-weight:550; padding:6px 0 }
+  th:first-child { width:86px; text-align:left; font-size:16px }
+  tbody tr:first-child th { color:var(--accent) }
+  td { padding:0 }
+  button, select { cursor:pointer; border:1px solid #36434d; color:inherit; background:#1d252c; border-radius:7px; font:inherit; padding:8px 14px }
+  button:hover, select:hover { border-color:var(--accent) }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+  button.clip { display:block; position:relative; width:100%; aspect-ratio:26/15; padding:0; overflow:hidden; border:0; background:#05080a }
+  video { display:block; width:100%; height:100%; object-fit:contain }
+  .clip::after { content:"⛶"; position:absolute; bottom:8px; right:8px; padding:0 6px; border-radius:3px; background:#101418bf; opacity:0 }
+  .clip:hover::after, .clip:focus-visible::after { opacity:1 }
+  .controls { border-top:1px solid #34404b; padding:20px 0 14px; margin:18px 8px 0; font-size:14px; font-variant-numeric:tabular-nums }
+  #play { background:var(--accent); color:#0a251f; font-weight:650; width:96px; border:0; padding:10px }
+  input { flex:1; min-width:130px; cursor:pointer; accent-color:var(--accent) }
+  output { min-width:100px; text-align:center }
+  footer { margin:0 8px }
+  #error { color:#ffbf9d }
+  @media(max-width:720px){.controls{gap:10px} input{order:5; flex:1 0 100%} th:first-child{position:sticky; left:0; z-index:1; background:#101418}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span>DySink</span> / LongLive</h1>
+    <p>4 single prompts &nbsp;·&nbsp; 50 seconds &nbsp;·&nbsp; 832 × 480 &nbsp;·&nbsp; 16 fps</p>
+  </header>
+  <div class="scroll">
+    <table aria-label="Paired video samples">
+      <thead><tr><th scope="col">Method</th><th scope="col">Desert rider</th><th scope="col">Mountain road</th><th scope="col">Reading in the clouds</th><th scope="col">Running astronaut</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="controls">
+    <button id="play">Play all</button>
+    <button id="restart">Restart</button>
+    <input aria-label="Video position" type="range" id="seek" min="0" max="50" step="0.0625" value="0">
+    <output id="clock" for="seek">0.00 / 50 s</output>
+    <select id="rate" aria-label="Playback speed">
+      <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+    </select>
+  </div>
+  <footer>
+    <p>Space to play or pause. Use ← and → to step one frame. Select a video for full screen.</p>
+    <p id="error" role="alert"></p>
+  </footer>
+</main>
+<script>
+const select = id => document.getElementById(id);
+const clips = [];
+const play = select('play'), seek = select('seek'), rate = select('rate'), clock = select('clock');
+for (const method of ['DySink', 'LongLive']) {
+  const row = document.querySelector('tbody').insertRow();
+  const label = document.createElement('th');
+  label.scope = 'row';
+  label.textContent = method;
+  row.append(label);
+  for (let i = 1; i <= 4; i++) {
+    const file = 'videos/' + method.toLowerCase() + i + '.mp4';
+    const tile = document.createElement('button');
+    tile.className = 'clip';
+    tile.setAttribute('aria-label', method + ' sample ' + i + ', full screen');
+    const v = document.createElement('video');
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    v.onerror = () => select('error').textContent = 'Cannot load ' + file + '. Open this page locally in the cloned repository with an H.264-capable browser.';
+    v.src = file;
+    tile.onclick = () => document.fullscreenElement ? document.exitFullscreen() : tile.requestFullscreen();
+    tile.append(v);
+    row.insertCell().append(tile);
+    clips.push(v);
+  }
+}
+let running = false, frame = 0;
+function display(t) {
+  seek.value = t;
+  clock.textContent = t.toFixed(2) + ' / 50 s';
+}
+function pauseAll() {
+  running = false;
+  cancelAnimationFrame(frame);
+  clips.forEach(v => v.pause());
+  play.textContent = 'Play all';
+}
+function seekAll(t) {
+  const at = Math.max(0, Math.min(50, t));
+  clips.forEach(v => v.currentTime = at);
+  display(at);
+}
+function tick() {
+  if (!running) return;
+  const t = clips[0].currentTime;
+  display(t);
+  if (clips[0].ended) { pauseAll(); seekAll(50); return; }
+  for (const v of clips.slice(1)) {
+    if (!v.seeking && Math.abs(v.currentTime - t) > 0.12) v.currentTime = t;
+  }
+  frame = requestAnimationFrame(tick);
+}
+async function startAll() {
+  if (running) return;
+  if (clips[0].ended || clips[0].currentTime >= 50) seekAll(0);
+  running = true;
+  play.textContent = 'Pause all';
+  try {
+    await Promise.all(clips.map(v => v.play()));
+    cancelAnimationFrame(frame);
+    tick();
+  } catch (e) {
+    if (running && e.name !== 'AbortError') {
+      pauseAll();
+      select('error').textContent = 'Playback failed. Check that all eight files are available locally and that the browser supports H.264.';
+    }
+  }
+}
+play.onclick = () => running ? pauseAll() : startAll();
+select('restart').onclick = () => { pauseAll(); seekAll(0); startAll(); };
+rate.onchange = () => clips.forEach(v => v.playbackRate = Number(rate.value));
+seek.oninput = () => seekAll(Number(seek.value));
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input,select') || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) play.click(); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    pauseAll();
+    seekAll((Math.round(clips[0].currentTime * 16) + (e.key === 'ArrowLeft' ? -1 : 1)) / 16);
+  }
+});
+</script>
+</body>
+</html>

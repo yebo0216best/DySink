@@ -2,7 +2,18 @@
 
 DySink generates long videos from a single text prompt. A Perception Encoder (PE) embeds each newly decoded block. DySink uses that embedding to retrieve historical attention keys and values (KV) for the next block.
 
-[Weights](#weights) · [Single-prompt inference](#inference) · [Long tuning](#long-tuning) · [Checks](#checks) · [简体中文](README.zh-CN.md)
+[Video comparison](#video-comparison) · [Weights](#weights) · [Single-prompt inference](#inference) · [Long tuning](#long-tuning) · [Checks](#checks) · [简体中文](README.zh-CN.md)
+
+## Video comparison
+
+Each column shows the same prompt for both methods. The previews loop through all 50 seconds at 8 fps. Select a preview to open the original MP4 (832 × 480, 16 fps).
+
+| Method | Desert rider | Mountain road | Reading in the clouds | Running astronaut |
+|:---|:---:|:---:|:---:|:---:|
+| **DySink** | [![DySink · Desert rider](assets/previews/dysink1.webp)](assets/videos/dysink1.mp4) | [![DySink · Mountain road](assets/previews/dysink2.webp)](assets/videos/dysink2.mp4) | [![DySink · Reading in the clouds](assets/previews/dysink3.webp)](assets/videos/dysink3.mp4) | [![DySink · Running astronaut](assets/previews/dysink4.webp)](assets/videos/dysink4.mp4) |
+| **LongLive** | [![LongLive · Desert rider](assets/previews/longlive1.webp)](assets/videos/longlive1.mp4) | [![LongLive · Mountain road](assets/previews/longlive2.webp)](assets/videos/longlive2.mp4) | [![LongLive · Reading in the clouds](assets/previews/longlive3.webp)](assets/videos/longlive3.mp4) | [![LongLive · Running astronaut](assets/previews/longlive4.webp)](assets/videos/longlive4.mp4) |
+
+For synchronized playback, open [`assets/compare.html`](assets/compare.html) locally after cloning the repository. One timeline controls all eight videos.
 
 ## Setup
 

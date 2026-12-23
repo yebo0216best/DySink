@@ -1,6 +1,17 @@
 # DySink 使用说明
 
-[English](README.md) · [共享配置](configs/common.yaml) · [第三方代码声明](THIRD_PARTY_NOTICES.md)
+[视频对比](#视频对比) · [English](README.md) · [共享配置](configs/common.yaml) · [第三方代码声明](THIRD_PARTY_NOTICES.md)
+
+## 视频对比
+
+每列对应同一条提示词，上排是 DySink，下排是 LongLive。预览以 8 fps 循环播放完整的 50 秒，点击可打开原始 MP4（832 × 480，16 fps）。
+
+| 方法 | 沙漠骑马 | 山路越野 | 云上读书 | 宇航员跑步 |
+|:---|:---:|:---:|:---:|:---:|
+| **DySink** | [![DySink · 沙漠骑马](assets/previews/dysink1.webp)](assets/videos/dysink1.mp4) | [![DySink · 山路越野](assets/previews/dysink2.webp)](assets/videos/dysink2.mp4) | [![DySink · 云上读书](assets/previews/dysink3.webp)](assets/videos/dysink3.mp4) | [![DySink · 宇航员跑步](assets/previews/dysink4.webp)](assets/videos/dysink4.mp4) |
+| **LongLive** | [![LongLive · 沙漠骑马](assets/previews/longlive1.webp)](assets/videos/longlive1.mp4) | [![LongLive · 山路越野](assets/previews/longlive2.webp)](assets/videos/longlive2.mp4) | [![LongLive · 云上读书](assets/previews/longlive3.webp)](assets/videos/longlive3.mp4) | [![LongLive · 宇航员跑步](assets/previews/longlive4.webp)](assets/videos/longlive4.mp4) |
+
+克隆仓库后，用浏览器在本地打开 [`assets/compare.html`](assets/compare.html)，即可用同一条进度条控制八个原始视频。
 
 ## 下载权重
 
