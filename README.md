@@ -1,8 +1,8 @@
 # DySink
 
-DySink generates long videos by retrieving earlier blocks of visual attention keys and values (KV). A Perception Encoder (PE) embeds each newly decoded block. Its embedding queries the memory bank for the next block, even when the prompt stays the same.
+DySink generates long videos from a single text prompt. A Perception Encoder (PE) embeds each newly decoded block. DySink uses that embedding to retrieve historical attention keys and values (KV) for the next block.
 
-[Weights](#weights) · [Single-prompt inference](#inference) · [Prompt changes](#prompt-changes) · [Long tuning](#long-tuning) · [Checks](#checks) · [简体中文](README.zh-CN.md)
+[Weights](#weights) · [Single-prompt inference](#inference) · [Long tuning](#long-tuning) · [Checks](#checks) · [简体中文](README.zh-CN.md)
 
 ## Setup
 
@@ -56,7 +56,7 @@ Use absolute paths for environment overrides. The stage 1 and stage 2 files must
 
 ## Inference
 
-Start with one short sample. The example text file contains one prompt per line.
+Our experiments use one fixed prompt per video. Each line in [examples/prompts.txt](examples/prompts.txt) is a separate prompt. To preview the first prompt, generate a five-second clip.
 
 ```bash
 python inference.py --duration-seconds 5 --max-prompts 1 --output-folder outputs/preview
@@ -80,19 +80,9 @@ The writer streams H.264 MP4 files at 832 × 480 and 16 fps. It rounds latent le
 | 75 s | 303 | 1200 |
 | 100 s | 402 | 1600 |
 
-## Prompt changes
-
-Each [JSONL row](examples/interactive.jsonl) contains a `prompts` array. For N segments supply N−1 increasing switch offsets in latent frames, each divisible by three. The following short video changes prompts before latent frame 12.
-
-```bash
-python inference.py --config configs/interactive.yaml --duration-seconds 5 --switch-frame-indices 12
-```
-
-A switch recomputes retained KV under the new prompt. It preserves the causal VAE history and the previous visual query. Decoded frames used by PE are also sent to the video writer.
-
 ## Shared memory policy
 
-[configs/common.yaml](configs/common.yaml) defines the generator settings for all three modes. [DySinkMemoryMixin](pipeline/dysink_memory.py) handles denoising, clean KV updates, PE decoding, retrieval and prompt changes.
+Inference and long tuning share the generator settings in [configs/common.yaml](configs/common.yaml). [DySinkMemoryMixin](pipeline/dysink_memory.py) handles denoising, clean KV updates, causal VAE decoding and retrieval. PE and the video writer reuse the same decoded frames during inference.
 
 | Setting | Default behavior |
 |---|---|
@@ -132,15 +122,14 @@ The trainer saves adapters in `logs/long_tuning/checkpoint_model_XXXXXX/model.pt
 
 ## Checks
 
-The following commands require no model weights. The tests cover context limits, FIFO eviction, gate backfill, decoder state, prompt switches and equivalence of the chunked and uninterrupted rollout on small fixtures.
+The following commands require no model weights. The tests cover context limits, FIFO eviction, gate backfill, decoder state and equivalence of chunked and uninterrupted generation on small fixtures.
 
 ```bash
 python inference.py --dry-run
-python inference.py --config configs/interactive.yaml --dry-run
 CUDA_VISIBLE_DEVICES="" python -m unittest discover -s tests -v
 ```
 
-For a strict comparison with real weights on one GPU, run `python -m scripts.check_alignment`. This uses the inference checkpoints, a shared noise tensor and a prompt change at latent frame 12. It compares all 21 latents from uninterrupted inference against a 9 + 12 frame training rollout. Both paths use the final denoising step for this check. It does not load the teacher or run an optimizer step.
+To check alignment with real weights on one GPU, run `python -m scripts.check_alignment`. The script uses the same checkpoints and noise tensor to compare all 21 latents from uninterrupted inference against a 9 + 12 frame training rollout. Both paths use the final denoising step for this check. It does not load the teacher or run an optimizer step.
 
 ## Attribution
 

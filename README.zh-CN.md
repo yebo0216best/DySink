@@ -15,17 +15,14 @@ curl -fL --retry 3 -o checkpoints/stage2_lora.pt "$repo/stage2_lora.pt"
 
 另请下载 [Wan 1.3B](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B) 和 [PE-Core-S16-384](https://huggingface.co/facebook/PE-Core-S16-384)，按[默认目录结构](README.md#weights)放置。自定义路径时，`WAN_MODEL_DIR` 指向包含 Wan 模型子目录的父目录，`DYSINK_PE`、`DYSINK_BASE` 和 `DYSINK_LORA` 分别指向视觉编码器、Stage 1 和 Stage 2 的权重文件。
 
-## 先跑推理
+## 单提示词推理
 
-在仓库根目录运行。第一行只检查配置和输入格式，后两行分别生成单条视频和中途切换提示词的视频。
+当前实验中，每条视频从头到尾使用同一条提示词。[示例文件](examples/prompts.txt)每行一条提示词。在仓库根目录运行以下命令，先检查配置和输入格式，再用第一条提示词生成 5 秒预览。
 
 ```bash
 python inference.py --dry-run
 python inference.py --duration-seconds 5 --max-prompts 1 --output-folder outputs/preview
-python inference.py --config configs/interactive.yaml --duration-seconds 5 --switch-frame-indices 12
 ```
-
-[单提示词示例](examples/prompts.txt) 每行一条。[切换示例](examples/interactive.jsonl) 每行是一个带 `prompts` 数组的 JSON 对象。切换点以 latent 帧计，需为 3 的倍数。每个切换点对应数组中的下一段文字。
 
 四卡批量推理时，每个进程处理不同的行。建议每个实验使用单独的输出目录。
 
@@ -35,13 +32,13 @@ bash inference.sh --nproc-per-node 4 -- --data-path examples/prompts.txt --durat
 
 ## 推理与长视频微调如何对齐
 
-三种入口均继承 [common.yaml](configs/common.yaml)，并调用 [同一套逐块生成逻辑](pipeline/dysink_memory.py)。每个块有 3 帧 latent。当前块计入 12 帧注意力预算，最多取回 2 个历史块。门控按层筛选，缺少的历史位置由可用的近期帧回填。每个样本的 FIFO 最多保存 20 个块。
+推理和长视频微调共用 [common.yaml](configs/common.yaml) 和[同一套逐块生成逻辑](pipeline/dysink_memory.py)。每个块有 3 帧 latent。当前块计入 12 帧注意力预算，最多取回 2 个历史块。门控按层筛选，缺少的历史位置由可用的近期帧回填。每个样本的 FIFO 最多保存 20 个块。
 
-PE 使用连续的因果 VAE 缓存。首块解出 9 帧，后续每块 12 帧。即使当前块因相似度过高而未写入记忆库，它仍是下一块的查询。训练切换 chunk、推理切换提示词时都保留这段视觉历史。
+因果 VAE 在块之间保留解码缓存。首块解出 9 帧，后续每块 12 帧。推理时，PE 和视频写入器共用同一批解码帧。即使当前块因相似度过高而未写入记忆库，下一块仍会用它的视觉特征检索历史块。
 
 ### 验证两条路径的一致性
 
-在装好推理权重的单卡环境中运行 `python -m scripts.check_alignment`。脚本在第 12 个 latent 帧切换提示词，用相同噪声比较连续推理和按 9＋12 帧分块的训练前向，要求全部 21 帧逐元素相等。检查时两边都跑完全部去噪步，不加载 14B 教师，也不更新参数。
+在装好推理权重的单卡环境中运行 `python -m scripts.check_alignment`。脚本用相同噪声比较连续推理和按 9＋12 帧分块的训练前向，要求全部 21 帧逐元素相等。检查时两边都跑完全部去噪步，不加载 14B 教师，也不更新参数。
 
 ## Long tuning
 
