@@ -1,4 +1,5 @@
-# DySink
+# DySink 
+(reconstructed by GPT 6.3 Astra)
 
 DySink generates long videos from a single text prompt. A Perception Encoder (PE) embeds each newly decoded block. DySink uses that embedding to retrieve historical attention keys and values (KV) for the next block.
 
