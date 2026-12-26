@@ -18,10 +18,7 @@
 按[安装说明](README.md#setup)建好环境。推理需要 [Hugging Face 上的两份 DySink FP32 权重](https://huggingface.co/yebo0216best/DySink)。在代码仓库根目录执行以下命令，将 [Stage 1 生成器](https://huggingface.co/yebo0216best/DySink/resolve/main/stage1_base.pt)和 [Stage 2 LoRA 适配器](https://huggingface.co/yebo0216best/DySink/resolve/main/stage2_lora.pt)下载到 `checkpoints/`。
 
 ```bash
-mkdir -p checkpoints
-repo=https://huggingface.co/yebo0216best/DySink/resolve/main
-curl -fL --retry 3 -o checkpoints/stage1_base.pt "$repo/stage1_base.pt"
-curl -fL --retry 3 -o checkpoints/stage2_lora.pt "$repo/stage2_lora.pt"
+hf download yebo0216best/DySink stage1_base.pt stage2_lora.pt --local-dir checkpoints
 ```
 
 另请下载 [Wan 1.3B](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B) 和 [PE-Core-S16-384](https://huggingface.co/facebook/PE-Core-S16-384)，按[默认目录结构](README.md#weights)放置。自定义路径时，`WAN_MODEL_DIR` 指向包含 Wan 模型子目录的父目录，`DYSINK_PE`、`DYSINK_BASE` 和 `DYSINK_LORA` 分别指向视觉编码器、Stage 1 和 Stage 2 的权重文件。

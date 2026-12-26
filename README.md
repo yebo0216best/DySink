@@ -31,13 +31,10 @@ python -m pip install flash-attn==2.8.3 --no-build-isolation
 
 ### Weights
 
-DySink inference requires both FP32 checkpoints from [yebo0216best/DySink on Hugging Face](https://huggingface.co/yebo0216best/DySink). Download the [Stage 1 generator](https://huggingface.co/yebo0216best/DySink/resolve/main/stage1_base.pt) and [Stage 2 LoRA adapter](https://huggingface.co/yebo0216best/DySink/resolve/main/stage2_lora.pt) into `checkpoints/` by running these commands from the repository root.
+DySink inference requires both FP32 checkpoints from [yebo0216best/DySink on Hugging Face](https://huggingface.co/yebo0216best/DySink). Download the [Stage 1 generator](https://huggingface.co/yebo0216best/DySink/resolve/main/stage1_base.pt) and [Stage 2 LoRA adapter](https://huggingface.co/yebo0216best/DySink/resolve/main/stage2_lora.pt) into `checkpoints/` by running this command from the repository root.
 
 ```bash
-mkdir -p checkpoints
-repo=https://huggingface.co/yebo0216best/DySink/resolve/main
-curl -fL --retry 3 -o checkpoints/stage1_base.pt "$repo/stage1_base.pt"
-curl -fL --retry 3 -o checkpoints/stage2_lora.pt "$repo/stage2_lora.pt"
+hf download yebo0216best/DySink stage1_base.pt stage2_lora.pt --local-dir checkpoints
 ```
 
 Download Wan 1.3B and PE-Core-S16-384 separately using the links below. Only long tuning requires the Wan 14B teacher. The following layout matches the default configuration.
